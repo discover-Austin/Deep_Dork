@@ -3,7 +3,7 @@ Rate limiter for API calls and requests
 """
 import asyncio
 import time
-from typing import Dict
+from typing import Dict, Optional
 from collections import deque
 
 
