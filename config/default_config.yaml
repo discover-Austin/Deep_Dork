@@ -1,0 +1,253 @@
+# Security Intelligence Platform - Default Configuration
+
+app:
+  name: "Security Intelligence Platform"
+  version: "1.0.0"
+  theme: "dark"  # dark/light
+  auto_save: true
+  save_interval: 300  # seconds
+  max_findings_display: 10000
+
+network:
+  max_workers: 50
+  timeout: 30
+  retry_attempts: 3
+  retry_delay: 2
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  proxy:
+    enabled: false
+    url: ""
+    tor: false
+    tor_port: 9050
+  dns:
+    nameservers:
+      - "8.8.8.8"
+      - "1.1.1.1"
+    timeout: 5
+
+modules:
+  # Search Intelligence
+  google_dorking:
+    enabled: true
+    rate_limit: 1
+    max_results: 100
+  bing_search:
+    enabled: true
+    rate_limit: 1
+    max_results: 100
+  shodan:
+    enabled: true
+    api_key: ""
+    rate_limit: 1
+  censys:
+    enabled: true
+    api_id: ""
+    api_secret: ""
+    rate_limit: 0.5
+  zoomeye:
+    enabled: true
+    api_key: ""
+    rate_limit: 1
+  wayback:
+    enabled: true
+    rate_limit: 3
+    max_snapshots: 1000
+
+  # DNS & Infrastructure
+  subdomain_enum:
+    enabled: true
+    passive: true
+    active: false
+    bruteforce: false
+    wordlist: "data/wordlists/subdomains.txt"
+    recursive: false
+    rate_limit: 10
+  dns_zone_transfer:
+    enabled: true
+    timeout: 10
+  reverse_dns:
+    enabled: true
+    rate_limit: 5
+  historical_dns:
+    enabled: true
+    api_key: ""
+  asn_discovery:
+    enabled: true
+    rate_limit: 2
+  ip_geolocation:
+    enabled: true
+    database_path: ""
+  whois_analysis:
+    enabled: true
+    rate_limit: 1
+  dns_records:
+    enabled: true
+    record_types: ["A", "AAAA", "CNAME", "MX", "NS", "TXT", "SOA", "SRV"]
+  cdn_detection:
+    enabled: true
+
+  # Code & Secrets
+  github_search:
+    enabled: true
+    api_key: ""
+    rate_limit: 10
+    search_forks: false
+    max_results: 1000
+  secret_scanner:
+    enabled: true
+    patterns_file: "data/patterns/secrets.yaml"
+    max_file_size: 1048576  # 1MB
+  gitlab_search:
+    enabled: true
+    api_key: ""
+    rate_limit: 10
+  pastebin_monitor:
+    enabled: true
+    api_key: ""
+    rate_limit: 1
+  git_history:
+    enabled: true
+    max_commits: 1000
+  package_analysis:
+    enabled: true
+    registries: ["npm", "pypi"]
+  container_registry:
+    enabled: true
+    rate_limit: 5
+
+  # Cloud Infrastructure
+  s3_hunter:
+    enabled: true
+    test_permissions: false
+    rate_limit: 10
+  azure_blob:
+    enabled: true
+    rate_limit: 10
+  gcp_bucket:
+    enabled: true
+    rate_limit: 10
+  cloud_metadata:
+    enabled: true
+    timeout: 5
+  serverless_discovery:
+    enabled: true
+    rate_limit: 5
+
+  # Web Intelligence
+  web_crawler:
+    enabled: true
+    max_depth: 3
+    max_pages: 1000
+    javascript_rendering: false
+    respect_robots: true
+    rate_limit: 5
+  api_discovery:
+    enabled: true
+    analyze_javascript: true
+  directory_bruteforce:
+    enabled: false
+    wordlist: "data/wordlists/directories.txt"
+    rate_limit: 20
+  tech_fingerprint:
+    enabled: true
+    aggressive: false
+  ssl_analyzer:
+    enabled: true
+    check_vulnerabilities: true
+  parameter_discovery:
+    enabled: true
+    rate_limit: 10
+  robots_harvester:
+    enabled: true
+  screenshot:
+    enabled: false
+    driver: "playwright"  # selenium/playwright
+    timeout: 30
+
+  # Network Mapping
+  port_scanner:
+    enabled: false
+    top_ports: 1000
+    scan_type: "syn"  # syn/connect/udp
+    rate_limit: 100
+  service_detection:
+    enabled: false
+    aggressive: false
+  network_topology:
+    enabled: false
+    max_hops: 30
+  ipv6_enum:
+    enabled: true
+
+  # People & Social
+  email_enum:
+    enabled: true
+    api_key: ""
+    verify: false
+    rate_limit: 5
+  breach_correlation:
+    enabled: true
+    api_key: ""
+    rate_limit: 1
+  linkedin_osint:
+    enabled: false
+    rate_limit: 1
+  username_search:
+    enabled: true
+    platforms_limit: 50
+    rate_limit: 10
+  social_aggregator:
+    enabled: true
+    platforms: ["twitter", "github", "facebook"]
+    rate_limit: 5
+  employee_discovery:
+    enabled: true
+    sources: ["linkedin", "job_boards"]
+    rate_limit: 2
+
+  # Threat Intelligence
+  cve_correlation:
+    enabled: true
+    cvss_threshold: 4.0
+  exploit_search:
+    enabled: true
+    sources: ["exploit-db", "github"]
+
+workflows:
+  auto_correlate: true
+  auto_port_scan: false
+  auto_screenshot: false
+  auto_subdomain_recursive: false
+
+correlation:
+  enabled: true
+  min_confidence: 0.6
+  relationship_types:
+    - "subdomain_of"
+    - "ip_resolves_to"
+    - "same_certificate"
+    - "same_technology"
+    - "code_references"
+    - "employee_of"
+    - "similar_pattern"
+
+export:
+  default_format: "json"
+  formats: ["json", "csv", "html", "pdf"]
+  include_raw_data: true
+  redact_secrets: true
+  compress: false
+  templates_dir: "data/templates"
+
+database:
+  path: "data/intelligence.db"
+  backup_enabled: true
+  backup_interval: 3600
+  vacuum_on_startup: false
+
+logging:
+  level: "INFO"  # DEBUG/INFO/WARNING/ERROR
+  file: "logs/platform.log"
+  max_size: 10485760  # 10MB
+  backup_count: 5
+  console_output: true
