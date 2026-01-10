@@ -8,6 +8,10 @@ import logging
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# Ensure required directories exist BEFORE logging setup
+os.makedirs('data', exist_ok=True)
+os.makedirs('logs', exist_ok=True)
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -24,10 +28,6 @@ logger = logging.getLogger(__name__)
 def main():
     """Main entry point"""
     try:
-        # Ensure data directories exist
-        os.makedirs('data', exist_ok=True)
-        os.makedirs('logs', exist_ok=True)
-
         # Import and run GUI
         from gui.main_window import MainWindow
 
